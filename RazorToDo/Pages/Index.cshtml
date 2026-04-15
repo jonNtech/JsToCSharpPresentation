@@ -1,0 +1,218 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Razor ToDo";
+}
+
+<div class="toast-stack" data-toast-host data-server-toast="@Model.ToastMessage"></div>
+
+@* Razor Talking point #5: Razor can start as server-rendered HTML and then layer JavaScript behavior on top as progressive enhancement. *@
+<section class="hero-panel reveal-card">
+    <div>
+        <p class="eyebrow">ASP.NET Core Razor Pages</p>
+        <h1>Server-rendered ToDo app, backed by the same minimal API as React.</h1>
+        <p class="hero-copy">
+            This page is useful for your presentation because the domain rules stay in C# while the app structure still feels familiar to
+            engineers used to TypeScript: DTOs, handlers, form state, and an HTTP client layer.
+        </p>
+    </div>
+    <div class="callout-card">
+        <h2>Shared API contract</h2>
+        <p>Razor reads and writes the same <code>/api/users</code> and <code>/api/tasks</code> endpoints the React app uses.</p>
+    </div>
+</section>
+
+<section class="panel-card responsive-panel reveal-card">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Responsive JavaScript</p>
+            <h2 data-breakpoint-label>Current breakpoint: detecting viewport...</h2>
+        </div>
+        <span class="pill-counter" data-breakpoint-width>0px</span>
+    </div>
+    <p class="responsive-copy">
+        Razor uses <code>wwwroot/js/site.js</code> to watch the window size and apply breakpoint classes for mobile,
+        tablet, small desktop, and large desktop layouts.
+    </p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-warning" role="alert">
+        @Model.ErrorMessage
+    </div>
+}
+
+<section class="dashboard-grid">
+    <article class="panel-card accordion-panel reveal-card @(Model.Users.Any() ? string.Empty : "accordion-open")" data-accordion>
+        <button type="button" class="accordion-toggle" data-accordion-button aria-expanded="@(Model.Users.Any() ? "false" : "true")">
+            <span>
+                <span class="eyebrow">Animated form</span>
+                <strong>Create User</strong>
+            </span>
+            <span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-body" data-accordion-content>
+            <div class="accordion-inner">
+                <form method="post" asp-page-handler="CreateUser" class="stack-form" data-validate-form novalidate>
+                    <div class="validation-summary" data-validation-summary hidden></div>
+                    <div>
+                        <label asp-for="NewUser.Name" class="form-label"></label>
+                        <input asp-for="NewUser.Name" class="form-control" data-validate="required" />
+                        <span asp-validation-for="NewUser.Name" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewUser.Email" class="form-label"></label>
+                        <input asp-for="NewUser.Email" class="form-control" data-validate="required email" />
+                        <span asp-validation-for="NewUser.Email" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add User</button>
+                </form>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel-card accordion-panel reveal-card accordion-open" data-accordion>
+        <button type="button" class="accordion-toggle" data-accordion-button aria-expanded="true">
+            <span>
+                <span class="eyebrow">Animated form</span>
+                <strong>Create Task</strong>
+            </span>
+            <span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-body" data-accordion-content>
+            <div class="accordion-inner">
+                <form method="post" asp-page-handler="CreateTask" class="stack-form" data-validate-form novalidate>
+                    <div class="validation-summary" data-validation-summary hidden></div>
+                    <div>
+                        <label asp-for="NewTask.Title" class="form-label"></label>
+                        <input asp-for="NewTask.Title" class="form-control" data-validate="required" />
+                        <span asp-validation-for="NewTask.Title" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewTask.Description" class="form-label"></label>
+                        <textarea asp-for="NewTask.Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="NewTask.Description" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="NewTask.ScheduledDay" class="form-label"></label>
+                        <select asp-for="NewTask.ScheduledDay" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-select"></select>
+                    </div>
+                    <div>
+                        <label asp-for="NewTask.AssignedUserId" class="form-label">Assigned User</label>
+                        <select asp-for="NewTask.AssignedUserId" class="form-select">
+                            <option value="">Unassigned</option>
+                            @foreach (var user in Model.Users)
+                            {
+                                <option value="@user.Id">@user.Name (@user.Email)</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </form>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="panel-card reveal-card">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">People</p>
+            <h2>Current users</h2>
+        </div>
+        <span class="pill-counter">@Model.Users.Count users</span>
+    </div>
+
+    <div class="user-list">
+        @foreach (var user in Model.Users)
+        {
+            <article class="user-card">
+                <strong>@user.Name</strong>
+                <span>@user.Email</span>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="panel-card reveal-card">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Tasks</p>
+            <h2>Weekly tracker</h2>
+        </div>
+        <span class="pill-counter">@Model.Tasks.Count tasks</span>
+    </div>
+
+    @* Razor Talking point #6: This filtering UI is rendered by Razor, but the interactive behavior is added with JavaScript in site.js. *@
+    <div class="task-toolbar">
+        <label class="task-filter">
+            <span>Status</span>
+            <select data-task-filter="status">
+                <option value="all">All tasks</option>
+                <option value="open">Open only</option>
+                <option value="completed">Completed only</option>
+            </select>
+        </label>
+        <label class="task-filter">
+            <span>Day</span>
+            <select data-task-filter="day">
+                <option value="all">Any day</option>
+                @foreach (var day in Enum.GetNames<DayOfWeek>())
+                {
+                    <option value="@day">@day</option>
+                }
+            </select>
+        </label>
+        <label class="task-filter">
+            <span>Sort</span>
+            <select data-task-filter="sort">
+                <option value="scheduledDay">Due day</option>
+                <option value="title">Title</option>
+                <option value="status">Status</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="task-list" data-task-list>
+        @foreach (var task in Model.Tasks)
+        {
+            <article
+                class="task-card @(task.IsCompleted ? "task-card-complete" : string.Empty)"
+                data-task-card
+                data-status="@(task.IsCompleted ? "completed" : "open")"
+                data-day="@task.ScheduledDay"
+                data-title="@task.Title.ToLowerInvariant()">
+                <div class="task-copy">
+                    <div class="task-title-row">
+                        <h3>@task.Title</h3>
+                        <span class="day-badge">Due @task.ScheduledDay</span>
+                    </div>
+                    <p>@task.Description</p>
+                    <div class="task-meta">
+                        <span>Assigned to: @(task.AssignedUserName ?? "Nobody yet")</span>
+                        <span>Status: @(task.IsCompleted ? "Completed" : "Open")</span>
+                        <span>Completed on: @(task.CompletedOnDay?.ToString() ?? "Not completed")</span>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    @if (!task.IsCompleted)
+                    {
+                        <form method="post" asp-page-handler="CompleteTask">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <button type="submit" class="btn btn-success">Complete</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="DeleteTask">
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="btn btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

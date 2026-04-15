@@ -1,0 +1,40 @@
+# Build output
+bin/
+obj/
+dist/
+node_modules/
+
+# IDE / tooling
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local secrets / env
+.env
+.env.*
+!.env.example
+secrets.json
+*.publishsettings
+*.pubxml
+*.pubxml.user
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Keep configuration and presentation assets in source control
+!**/appsettings.json
+!**/appsettings.Development.json
+!README.md
+!APP_SETUP.md
+!PRESENTATION_CHEATSHEET.md
+!DEMO_SCRIPT.md
+!SLIDE_OUTLINE.md
